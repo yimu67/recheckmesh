@@ -53,16 +53,13 @@ def target(event):
     return event["method"], event["revision"], event["scope"]
 
 
-class Replica:
+class EventLog:
+    """Contiguous replication shared by both profiles. Subclasses apply events."""
+
+    stream = STREAM
+
     def __init__(self):
         self.seen = {}       # event ID -> canonical payload for redelivery checks
-        self.rules = {}      # knowledge ID -> scope
-        self.revoked = set()
-        self.requires = {}   # (method, revision, scope) -> knowledge ID
-        self.state = {}
-        self.uses = {}
-        self.failures = {}
-        self.stops = {}
         self.head = 0
         self.fresh = False
 
@@ -80,7 +77,7 @@ class Replica:
         self.head = head
         for event in events:
             try:
-                require(event["stream"] == STREAM, "wrong stream")
+                require(event["stream"] == self.stream, "wrong stream")
                 eid, seq = event["id"], event["seq"]
                 require(isinstance(eid, str) and eid and eid.isascii(), "invalid ID")
                 payload = json.dumps(event, sort_keys=True, allow_nan=False)
@@ -94,6 +91,18 @@ class Replica:
             except (KeyError, TypeError) as error:
                 raise ValueError("invalid event or missing reference") from error
         self.fresh = self.cursor == head
+
+
+class Replica(EventLog):
+    def __init__(self):
+        super().__init__()
+        self.rules = {}      # knowledge ID -> scope
+        self.revoked = set()
+        self.requires = {}   # (method, revision, scope) -> knowledge ID
+        self.state = {}
+        self.uses = {}
+        self.failures = {}
+        self.stops = {}
 
     def _reason(self, key):
         if self.requires.get(key) in self.revoked:

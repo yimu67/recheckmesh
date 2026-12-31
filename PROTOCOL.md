@@ -1,5 +1,7 @@
 # RecheckMesh protocol · draft 0.1
 
+The [0.2 experience profile](EXPERIENCE.md) adds environments and evidence provenance in a separate stream. This 0.1 specification remains available for existing clients.
+
 **Catalog profile** · [White paper](WHITEPAPER.md) · [Events](trace.json) · [Test vectors](vectors.json)
 
 This document defines a small, deterministic profile that a second implementer can reproduce. Its single stream is `catalog`. A target is the exact tuple `(stream, method, revision, scope)`. A consumer checks that tuple immediately before a contemplated use. It must never silently substitute a different scope or revision.

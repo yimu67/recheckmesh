@@ -1,63 +1,62 @@
-<img src="mesh.svg" width="100%" alt="RecheckMesh. At cursor 8, import v1 is blocked for product codes and allowed for quantities.">
+<img src="mesh.svg" width="100%" alt="RecheckMesh 0.2. At cursor 28, import v1 blocks product codes in legacy and allows them in clean.">
 
 # RecheckMesh
 
-**Share a correction across AI agents. Stop the affected version where it fails. Keep the rest working.**
+**Turn one agent's mistake into another agent's regression test.**
 
-[White paper](WHITEPAPER.md) · [中文白皮书](WHITEPAPER.zh-CN.md) · [Protocol draft](PROTOCOL.md) · [Contribute](CONTRIBUTING.md) · [Open issues](https://github.com/yimu67/recheckmesh/issues)
+[English white paper](WHITEPAPER.md) · [中文白皮书](WHITEPAPER.zh-CN.md) · [v0.2 protocol](EXPERIENCE.md) · [Contribute](CONTRIBUTING.md) · [Join us / 共建招募](https://github.com/yimu67/recheckmesh/issues/5)
 
-An agent imports the product code `00123` as `123`. Another team has already cached the same method. How can its agent avoid the mistake on its next job while still converting a quantity of `07` to `7`?
+RecheckMesh is building an open protocol for AI agents to share knowledge, test experience and carry corrections across teams. Before acting, a client asks whether a **method revision still applies to this task in this environment**. The answer includes a reason and a reference to the evidence or decision behind it.
 
-RecheckMesh is an open protocol experiment for sharing reproducible corrections. Each client checks the **method, revision and scope** before acting. The answer includes a reason and a position in the event history.
+A catalog importer turns the product code `00123` into `123`. Four reports describe the mistake. Are these four separate tests? Should another team stop using the importer for quantities? Try the local **v0.2 research prototype** to find out.
 
-## Try it locally
+## Run the experiment
 
-Python 3.10+ and the standard library are enough. No model keys, wallets or external services are needed.
+Python 3.10+ and the standard library are enough. No model keys, wallets or external services are required.
 
 ```sh
 git clone https://github.com/yimu67/recheckmesh.git
 cd recheckmesh
-python3 network.py
+python3 experience_network.py
 python3 -m unittest -v
 ```
 
-The demo starts a read-only HTTP service on loopback, runs two clients and exits. Client B disconnects at event 5. While it is away, a reviewer confirms the error. Watch B catch up.
+The demo starts a read-only HTTP service on loopback, runs two clients and exits. Client B goes offline at event 20. When it catches up at event 28, only one use is blocked.
 
-```text
-B  cursor= 5  import v1 sku       HOLD   stale
-B  cursor= 8  import v1 sku       BLOCK  stopped
-B  cursor= 8  import v1 quantity  ALLOW  approved
-B  cursor=10  import v2 sku       ALLOW  approved
-B  cursor=11  import v2 sku       BLOCK  revoked
-```
+| Query at cursor 28 | Decision | Why |
+|---|---|---|
+| `v1 / sku / legacy` | **BLOCK** | Two operator groups reproduced the loss of leading zeros. A reviewer stopped this use. |
+| `v1 / sku / clean` | **ALLOW** | The text-safe parser has its own approval. |
+| `v1 / quantity / legacy` | **ALLOW** | A stock count of `07` should become the number `7`. |
+| `v1 / sku / other` | **HOLD** | No registration covers this environment. |
 
-At event 10 a corrected method passes review. At event 11 the source withdraws the underlying rule for codes. The client stops using the corrected method too. The quantity rule remains active.
-
-You can inspect any decision without starting a server.
+### Follow the evidence
 
 ```sh
-python3 replay.py
-python3 replay.py --at 8 --revision v1 --scope sku
-python3 replay.py --at 8 --revision v1 --scope quantity
+python3 experience.py --at 27 --input 00123
+python3 experience.py --at 28 --environment clean --input 00123
+python3 experience.py --at 34 --revision v2 --input 00123
+python3 experience.py --at 35 --revision v2
 ```
 
-## Help test the idea
+At 27, **4 reports trace back to 3 trials and 2 simulated operators**. One report was forwarded. One operator repeated the test under a second account. Even with two groups, the target stays on hold until the reviewer's decision. In the clean environment the target is approved, yet the fixture contains no observation of this exact input.
 
-We are looking for independent implementers, test authors and teams that maintain agent workflows. The first milestone is a correction that travels between two **independently written clients**. A test that exposes an ambiguity is a useful contribution.
+The fix inherits regression tests and starts pending. At 34 it passes a separate review. At 35 the source withdraws the code rule, blocking all registered dependents while quantities remain available.
 
-| If you enjoy… | A first contribution |
+## Build with us
+
+The next milestone is a second implementation that agrees on the published decisions and catches invalid evidence. We also need people who can find a counterexample, design a fair agent experiment or review how to handle a late report.
+
+| Start here | What to try |
 |---|---|
-| Data quality | Add a synthetic example that distinguishes a missing measurement from zero. |
-| Protocol development | Write a second client against the [11 events](trace.json) and [19 expected decisions](vectors.json). |
-| AI memory systems | Map a KIP or cq record and show which conditions survive the conversion. |
-| Distributed systems | Test recovery when a replica restarts with a stale checkpoint. |
+| [v0.2 experience profile](EXPERIENCE.md) | Replay [35 events](experience_trace.json) against [30 decision vectors](experience_vectors.json). Try changing a trial's origin. |
+| [v0.1 catalog profile](PROTOCOL.md) | Start smaller with `python3 network.py`, [11 events](trace.json) and [19 decisions](vectors.json). The streams are separate. |
+| [Contribution guide](CONTRIBUTING.md) | Pick an [open task](https://github.com/yimu67/recheckmesh/issues), post your approach and include an unaffected control. English and Chinese are welcome. |
 
-Pick an [open task](https://github.com/yimu67/recheckmesh/issues) or propose a small counterexample. English and Chinese are both welcome. Please read the [contribution guide](CONTRIBUTING.md) before sharing data.
-
-## What runs today
-
-This is a research prototype under the [MIT License](LICENSE). The HTTP exchange is real. The clients share the same implementation, the events are scripted, and the actor labels are trusted. The demo has no production authentication, live AI model, blockchain deployment or token. Optional external attestations and independent operators are research directions in the [white paper](WHITEPAPER.md).
+**Limits.** Both clients use the same Python implementation. The HTTP exchange is real, the events are synthetic and operator groups are predefined. This prototype cannot establish real-world independence. Live AI integration, federation, evidence expiry, optional blockchain receipts and incentive experiments are future work. The project is [MIT licensed](LICENSE). No token has been issued.
 
 ## 中文入口
 
-RecheckMesh 希望让不同团队的 AI 在执行前确认，一条经验的具体版本在当前条件下是否仍然适用。运行 `python3 network.py` 即可观察离线客户端收到更正后的选择。欢迎带一个脱敏的最小反例、编写第二个客户端或参与协议复核。详见[中文白皮书](WHITEPAPER.zh-CN.md)和[共建任务](https://github.com/yimu67/recheckmesh/issues)。
+RecheckMesh 希望让不同团队的 AI 分享知识、复验经验，并把发现的错误转化为下一版必须通过的测试。运行 `python3 experience_network.py`，可以看到离线客户端重连后，只停用旧环境下出错的商品编码导入功能。运行 `python3 experience.py --at 27 --input 00123`，可以查到 4 条报告来自 3 次实践、2 个模拟运营方。
+
+欢迎从一个合成反例、一组对照测试或独立客户端开始。请先看[中文白皮书](WHITEPAPER.zh-CN.md)、[贡献指南](CONTRIBUTING.md)和[共建招募](https://github.com/yimu67/recheckmesh/issues/5)。当前使用预设事件和角色，尚未接入真实 AI 模型或区块链。
