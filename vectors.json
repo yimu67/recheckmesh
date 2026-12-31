@@ -1,0 +1,21 @@
+[
+  [0, true,  "v1", "sku",      "HOLD",  "unknown"],
+  [3, true,  "v1", "sku",      "HOLD",  "pending"],
+  [4, true,  "v1", "sku",      "ALLOW", "approved"],
+  [4, true,  "v1", "quantity", "HOLD",  "pending"],
+  [5, true,  "v1", "quantity", "ALLOW", "approved"],
+  [5, false, "v1", "sku",      "HOLD",  "stale"],
+  [6, true,  "v1", "sku",      "ALLOW", "approved"],
+  [7, true,  "v1", "sku",      "HOLD",  "counterexample"],
+  [7, true,  "v1", "quantity", "ALLOW", "approved"],
+  [8, true,  "v1", "sku",      "BLOCK", "stopped"],
+  [8, true,  "v1", "quantity", "ALLOW", "approved"],
+  [8, false, "v1", "sku",      "HOLD",  "stale"],
+  [9, true,  "v2", "sku",      "HOLD",  "pending"],
+  [10,true,  "v2", "sku",      "ALLOW", "approved"],
+  [10,true,  "v1", "sku",      "BLOCK", "stopped"],
+  [10,true,  "v2", "quantity", "HOLD",  "unknown"],
+  [11,true,  "v1", "sku",      "BLOCK", "revoked"],
+  [11,true,  "v2", "sku",      "BLOCK", "revoked"],
+  [11,true,  "v1", "quantity", "ALLOW", "approved"]
+]

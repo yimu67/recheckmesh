@@ -1,0 +1,13 @@
+[
+  {"stream":"catalog","seq":1,"id":"e1","kind":"knowledge","actor":"source","scope":"sku","rule":"preserve_text"},
+  {"stream":"catalog","seq":2,"id":"e2","kind":"knowledge","actor":"source","scope":"quantity","rule":"integer"},
+  {"stream":"catalog","seq":3,"id":"e3","kind":"method","actor":"author","method":"import","revision":"v1","requires":{"sku":"e1","quantity":"e2"}},
+  {"stream":"catalog","seq":4,"id":"e4","kind":"decision","actor":"reviewer","action":"approve","method":"import","revision":"v1","scope":"sku","samples":["12345","A102"]},
+  {"stream":"catalog","seq":5,"id":"e5","kind":"decision","actor":"reviewer","action":"approve","method":"import","revision":"v1","scope":"quantity","samples":["07","12"]},
+  {"stream":"catalog","seq":6,"id":"e6","kind":"use","actor":"client-a","method":"import","revision":"v1","scope":"sku","input":"00123"},
+  {"stream":"catalog","seq":7,"id":"e7","kind":"feedback","actor":"client-a","use":"e6","expected":"00123","actual":"123"},
+  {"stream":"catalog","seq":8,"id":"e8","kind":"decision","actor":"reviewer","action":"stop","method":"import","revision":"v1","scope":"sku","feedback":"e7"},
+  {"stream":"catalog","seq":9,"id":"e9","kind":"method","actor":"author","method":"import","revision":"v2","requires":{"sku":"e1"},"parent":"v1","fix":"e7"},
+  {"stream":"catalog","seq":10,"id":"e10","kind":"decision","actor":"reviewer","action":"approve","method":"import","revision":"v2","scope":"sku","samples":["12345","A102","00123","00007"]},
+  {"stream":"catalog","seq":11,"id":"e11","kind":"decision","actor":"source","action":"revoke","knowledge":"e1"}
+]

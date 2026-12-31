@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 244" width="1080" height="244" role="img" aria-labelledby="t d">
+  <title id="t">RecheckMesh</title>
+  <desc id="d">At event eight, the same method is blocked for product identifiers and allowed for quantities.</desc>
+  <defs>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="1.1" fill="#345062"/>
+    </pattern>
+    <linearGradient id="ink"><stop stop-color="#0b1925"/><stop offset="1" stop-color="#122c3c"/></linearGradient>
+  </defs>
+  <rect width="1080" height="244" rx="15" fill="url(#ink)"/>
+  <rect x="478" y="10" width="586" height="224" rx="15" fill="url(#dots)" opacity=".54"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="#78edcc" stroke-width="5.5" d="m51 64 20-12 20 12v23L71 99 51 87Z M62 75l7 7 13-15"/>
+    <path stroke="#5c92ae" stroke-width="2" d="M536 122H720"/>
+    <path stroke="#f9a879" stroke-width="3" d="M716 122C774 122 750 61 807 61H852"/>
+    <path stroke="#78edcc" stroke-width="3" d="M716 122C774 122 750 183 807 183H852"/>
+    <circle cx="537" cy="122" r="6" fill="#0b1925" stroke="#84bad7" stroke-width="3"/>
+    <circle cx="716" cy="122" r="8" fill="#b6dcee" stroke="#122a39" stroke-width="2"/>
+    <circle cx="851" cy="61" r="15" fill="#172e3b" stroke="#f9a879" stroke-width="2.5"/>
+    <circle cx="851" cy="183" r="15" fill="#172e3b" stroke="#78edcc" stroke-width="2.5"/>
+    <path stroke="#f9a879" stroke-width="3" d="m846 56 10 10m-10 0 10-10"/>
+    <path stroke="#78edcc" stroke-width="3" d="m844 183 5 5 9-11"/>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Consolas, monospace">
+    <text x="112" y="82" font-size="17" letter-spacing="2.6" fill="#93d7ce">PROTOCOL DRAFT 0.1</text>
+    <text x="558" y="104" font-size="22" fill="#e5f4fa">import v1</text>
+    <text x="558" y="154" font-size="17" fill="#a0c0d2">cursor 8</text>
+    <text x="885" y="53" font-size="19" fill="#ecf6fc">sku</text>
+    <text x="885" y="82" font-size="23" font-weight="700" fill="#f9a879">BLOCK</text>
+    <text x="885" y="175" font-size="19" fill="#ecf6fc">quantity</text>
+    <text x="885" y="204" font-size="23" font-weight="700" fill="#78edcc">ALLOW</text>
+  </g>
+  <text x="45" y="180" font-family="system-ui, sans-serif" font-size="62" letter-spacing="-2.2" font-weight="650" fill="#f4f9fc">RecheckMesh</text>
+</svg>
